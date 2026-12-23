@@ -1,0 +1,54 @@
+name: Build Brick 85 percent
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm cmake ninja-build glslang-tools libvulkan-dev pkg-config python3 make curl
+          test -d /usr/include/vk_video
+      - name: Fetch dependencies and apply scale patch
+        run: |
+          git submodule update --init ui ffmpeg
+          echo 'ZGlmZiAtLWdpdCBhL2NvcmUvQ29yZS9Db25maWcuaCBiL2NvcmUvQ29yZS9Db25maWcuaAppbmRleCA2ZDY5YjA3Li5jNDI5OTk2IDEwMDY0NAotLS0gYS9jb3JlL0NvcmUvQ29uZmlnLmgKKysrIGIvY29yZS9Db3JlL0NvbmZpZy5oCkBAIC0yOCw2ICsyOCw3IEBAIGVudW0gY2xhc3MgUGljdHVyZVNoYXBlIHsgT3JpZ2luYWwgPSAwLCBGaWxsID0gMSwgQ3JvcCA9IDIgfTsKIHN0cnVjdCBEaXNwbGF5TGF5b3V0Q29uZmlnIHsKIAlpbnQgaURpc3BsYXlGaWx0ZXIgPSBTQ0FMRV9MSU5FQVI7CiAJUGljdHVyZVNoYXBlIHBpY3R1cmUgPSBQaWN0dXJlU2hhcGU6Ok9yaWdpbmFsOworCWludCBwaWN0dXJlU2NhbGVQZXJjZW50ID0gMTAwOwogfTsKIAogc3RydWN0IENvbmZpZyB7CmRpZmYgLS1naXQgYS9jb3JlL0dQVS9Db21tb24vUHJlc2VudGF0aW9uQ29tbW9uLmNwcCBiL2NvcmUvR1BVL0NvbW1vbi9QcmVzZW50YXRpb25Db21tb24uY3BwCmluZGV4IGNiNjM1MmYuLmI0NzdjZDcgMTAwNjQ0Ci0tLSBhL2NvcmUvR1BVL0NvbW1vbi9QcmVzZW50YXRpb25Db21tb24uY3BwCisrKyBiL2NvcmUvR1BVL0NvbW1vbi9QcmVzZW50YXRpb25Db21tb24uY3BwCkBAIC0yOCw3ICsyOCw3IEBAIHN0cnVjdCBWZXJ0ZXggewogCXVpbnQzMl90IHJnYmE7CiB9OwogCi1GUmVjdCBQaWN0dXJlUmVjdChmbG9hdCBwaXhlbFdpZHRoLCBmbG9hdCBwaXhlbEhlaWdodCkgeworc3RhdGljIEZSZWN0IFVuc2NhbGVkUGljdHVyZVJlY3QoZmxvYXQgcGl4ZWxXaWR0aCwgZmxvYXQgcGl4ZWxIZWlnaHQpIHsKIAlzd2l0Y2ggKGdfQ29uZmlnLmRpc3BsYXlMYXlvdXQucGljdHVyZSkgewogCWNhc2UgUGljdHVyZVNoYXBlOjpGaWxsOgogCQlyZXR1cm4gRlJlY3R7IDAuMGYsIDAuMGYsIHBpeGVsV2lkdGgsIHBpeGVsSGVpZ2h0IH07CkBAIC00NCw2ICs0NCwxNCBAQCBGUmVjdCBQaWN0dXJlUmVjdChmbG9hdCBwaXhlbFdpZHRoLCBmbG9hdCBwaXhlbEhlaWdodCkgewogCXJldHVybiBGUmVjdHsgMC4wZiwgKHBpeGVsSGVpZ2h0IC0gaCkgKiAwLjVmLCBwaXhlbFdpZHRoLCBoIH07CiB9CiAKK0ZSZWN0IFBpY3R1cmVSZWN0KGZsb2F0IHBpeGVsV2lkdGgsIGZsb2F0IHBpeGVsSGVpZ2h0KSB7CisJRlJlY3QgcmMgPSBVbnNjYWxlZFBpY3R1cmVSZWN0KHBpeGVsV2lkdGgsIHBpeGVsSGVpZ2h0KTsKKwljb25zdCBmbG9hdCBzY2FsZSA9IChmbG9hdClnX0NvbmZpZy5kaXNwbGF5TGF5b3V0LnBpY3R1cmVTY2FsZVBlcmNlbnQgLyAxMDAuMGY7CisJY29uc3QgZmxvYXQgdyA9IHJjLncgKiBzY2FsZTsKKwljb25zdCBmbG9hdCBoID0gcmMuaCAqIHNjYWxlOworCXJldHVybiBGUmVjdHsgcmMueCArIChyYy53IC0gdykgKiAwLjVmLCByYy55ICsgKHJjLmggLSBoKSAqIDAuNWYsIHcsIGggfTsKK30KKwogUHJlc2VudGF0aW9uQ29tbW9uOjpQcmVzZW50YXRpb25Db21tb24oRHJhdzo6RHJhd0NvbnRleHQgKmRyYXcpIDogZHJhd18oZHJhdykgewogCUNyZWF0ZURldmljZU9iamVjdHMoKTsKIH0KZGlmZiAtLWdpdCBhL2NvcmUvZGVhZHN0YXRpb24vb3B0aW9ucy5jcHAgYi9jb3JlL2RlYWRzdGF0aW9uL29wdGlvbnMuY3BwCmluZGV4IGMwN2ExZTcuLmRlZGY3ODEgMTAwNjQ0Ci0tLSBhL2NvcmUvZGVhZHN0YXRpb24vb3B0aW9ucy5jcHAKKysrIGIvY29yZS9kZWFkc3RhdGlvbi9vcHRpb25zLmNwcApAQCAtMTcsNiArMTcsOCBAQCBjb25zdCBzdGQ6OnZlY3RvcjxQYWdlPiYgcGFnZXMoKQogCQkJeyAidmlkZW8iLCAiU2hvd0ZQUyIsICJTaG93IEZQUyIsICJGcmFtZSByYXRlIG92ZXJsYXkuIiwgeyB7ICJPZmYiLCAwIH0sIHsgIk9uIiwgMSB9IH0sIHRydWUsIDAgfSwKIAkJCXsgInZpZGVvIiwgIlJlc29sdXRpb24iLCAiUmVzb2x1dGlvbiIsICJSZW5kZXJpbmcgcmVzb2x1dGlvbi4iLCB7IHsgIjQ4MHgyNzIiLCAxIH0sIHsgIjk2MHg1NDQiLCAyIH0gfSwgZmFsc2UsIDEgfSwKIAkJCXsgInZpZGVvIiwgIlBpY3R1cmUiLCAiUGljdHVyZSIsICJQaWN0dXJlIHNoYXBlLiIsIHsgeyAiT3JpZ2luYWwiLCAwIH0sIHsgIkZpbGwiLCAxIH0sIHsgIkNyb3AiLCAyIH0gfSwgZmFsc2UsIDAgfSwKKwkJCXsgInZpZGVvIiwgIlBpY3R1cmVTY2FsZSIsICJQaWN0dXJlIFNjYWxlIiwgIlNpemUgb2YgdGhlIHBpY3R1cmUsIGNlbnRlcmVkIG9uIHNjcmVlbi4iLAorCQkJCXsgeyAiNzAlIiwgNzAgfSwgeyAiNzUlIiwgNzUgfSwgeyAiODAlIiwgODAgfSwgeyAiODUlIiwgODUgfSwgeyAiOTAlIiwgOTAgfSwgeyAiOTUlIiwgOTUgfSwgeyAiMTAwJSIsIDEwMCB9IH0sIGZhbHNlLCAxMDAgfSwKIAkJCS8vIHRoZSBDUFUncyB0b3Agc3BlZWQ6IHRoZSBCcmljaydzIDEuOCBHSHosIGFuIEg3MDAncyAxLjUgR0h6IChjbG9jay5jcHApCiAJCQl7ICJjb3JlIiwgIkNwdUZyZXEiLCAiQ1BVIEZyZXEiLCBkZWFkc3RhdGlvbjo6ZGV2aWNlOjpoNzAwKCkgPyAiVGhlIENQVSdzIHNwZWVkLiIgOiAiVGhlIEJyaWNrJ3MgQ1BVIHNwZWVkLiIsCiAJCQkJCXsgeyAiRHluYW1pYyIsIDAgfSwgeyBkZWFkc3RhdGlvbjo6ZGV2aWNlOjpoNzAwKCkgPyAiMS41R0h6IiA6ICIxLjhHSHoiLCAxIH0gfSwgZmFsc2UsIDEgfSwKZGlmZiAtLWdpdCBhL2NvcmUvZGVhZHN0YXRpb24vc2V0dGluZ3MuY3BwIGIvY29yZS9kZWFkc3RhdGlvbi9zZXR0aW5ncy5jcHAKaW5kZXggOGRhYmQ4Yi4uZWExMGU1NCAxMDA2NDQKLS0tIGEvY29yZS9kZWFkc3RhdGlvbi9zZXR0aW5ncy5jcHAKKysrIGIvY29yZS9kZWFkc3RhdGlvbi9zZXR0aW5ncy5jcHAKQEAgLTkwLDYgKzkwLDggQEAgdm9pZCBhcHBseSgpCiAJaWYgKGNvbnN0IGNoYXIgKnRlc3QgPSBnZXRlbnYoIkRFQURTVEFUSU9OX1BPUlRBQkxFX1BJQ1RVUkUiKTsgdGVzdCAhPSBudWxscHRyICYmICp0ZXN0ICE9ICdcMCcpCiAJCXBpY3R1cmUgPSBhdG9pKHRlc3QpOwogCWdfQ29uZmlnLmRpc3BsYXlMYXlvdXQucGljdHVyZSA9IHBpY3R1cmUgPT0gMSA/IFBpY3R1cmVTaGFwZTo6RmlsbCA6IHBpY3R1cmUgPT0gMiA/IFBpY3R1cmVTaGFwZTo6Q3JvcCA6IFBpY3R1cmVTaGFwZTo6T3JpZ2luYWw7CisJaW50IHNjYWxlID0gZmlsZVZhbHVlKCJ2aWRlbyIsICJQaWN0dXJlU2NhbGUiKTsKKwlnX0NvbmZpZy5kaXNwbGF5TGF5b3V0LnBpY3R1cmVTY2FsZVBlcmNlbnQgPSBzY2FsZSA+PSA3MCAmJiBzY2FsZSA8PSAxMDAgPyBzY2FsZSA6IDEwMDsKIAkvLyBGcmFtZSBTa2lwIGFsd2F5cyBBdXRvIChubyByb3csIGFzIGluIERlYWRjYXN0IGFuZCBEZWFkc3RhdGlvbik6IGZyYW1lcyBza2lwcGVkIG9ubHkgd2hpbGUgdGhlIGdhbWUgaXMgYmVoaW5kIGFuZCB0aGUgc291bmQKIAkvLyBydW5uaW5nIGxvdywgYW5kIG9ubHkgd2hpbGUgc2tpcHBpbmcgaXMgbWVhc3VyZWQgdG8gcGF5IChzY2VEaXNwbGF5LmNwcCkKIAlpbnQgZnJhbWVTa2lwID0gMTsK' | base64 --decode > /tmp/scale.patch
+          git apply --check /tmp/scale.patch
+          git apply /tmp/scale.patch
+      - name: Fetch NextUI toolchain
+        run: |
+          docker pull ghcr.io/loveretro/tg5040-toolchain:latest
+          bash ui/toolchain/toolchain.sh
+      - name: Build FFmpeg
+        run: bash shell/brick/ffmpeg.sh
+      - name: Build emulator
+        run: bash shell/brick/build.sh
+      - name: Package Brick build
+        run: |
+          curl -fL https://github.com/tyrannotorus/emulator-deadstation-portable/releases/download/1.4.2/PSP-DEADSTATION-PORTABLE.pak.zip -o /tmp/official.zip
+          llvm-strip -o /tmp/deadstation-portable build-brick/deadstation/core/deadstation/deadstation-portable
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('/tmp/official.zip') as old, zipfile.ZipFile('PSP-DEADSTATION-PORTABLE-85.pak.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as new:
+              assert 'deadstation-portable' in old.namelist()
+              for item in old.infolist():
+                  if item.filename == 'deadstation-portable':
+                      with open('/tmp/deadstation-portable', 'rb') as f:
+                          data = f.read()
+                  else:
+                      data = old.read(item.filename)
+                  new.writestr(item, data)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Brick-85
+          path: PSP-DEADSTATION-PORTABLE-85.pak.zip
+          if-no-files-found: error
